@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Reads .pre-commit-config.yaml (prek uses the same file)
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      hooks:
+        patterns: ["*"]
+
+  # No gitsubmodule entry: Dependabot moves submodules to the newest branch
+  # commit, while the bats submodules are pinned to release tags.
