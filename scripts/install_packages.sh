@@ -106,7 +106,7 @@ pkg_atuin() {
 		"$@" atuin
 		;;
 	*)
-		curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh
+		curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | GITHUB_PATH='' sh
 		;;
 	esac
 }
