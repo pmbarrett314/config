@@ -106,7 +106,9 @@ pkg_atuin() {
 		"$@" atuin
 		;;
 	*)
-		curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh
+		# Atuin's installer appends to $GITHUB_PATH; rockylinux:9 sets no image PATH,
+		# so the runner would then use that dir as the entire PATH in later steps.
+		curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | GITHUB_PATH='' sh
 		;;
 	esac
 }
