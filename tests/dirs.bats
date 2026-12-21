@@ -66,15 +66,18 @@ setup_file() {
 
 # --- tmux plugins (tpack runs in install.sh after the PM step) ---
 
+# tpack 2.x keeps using an existing ~/.tmux/plugins, but fresh installs
+# go to $XDG_DATA_HOME/tmux/plugins, so accept either.
+
 @test "tpack plugin dir exists" {
 	command -v tpack >/dev/null 2>&1 || skip "tpack not installed"
-	[ -d "$HOME/.tmux/plugins" ]
+	[ -d "${XDG_DATA_HOME:-$HOME/.local/share}/tmux/plugins" ] || [ -d "$HOME/.tmux/plugins" ]
 }
 
 @test "tpack installed a declared plugin (tmux-power)" {
 	command -v tpack >/dev/null 2>&1 || skip "tpack not installed"
 	# tpack 2.x appends the checked-out commit to the clone directory
 	# (tmux-power-<HASH>), so match the prefix, not the bare name.
-	found=("$HOME"/.tmux/plugins/tmux-power-*/)
-	[ -d "${found[0]}" ]
+	compgen -G "${XDG_DATA_HOME:-$HOME/.local/share}/tmux/plugins/tmux-power-*/" >/dev/null ||
+		compgen -G "$HOME/.tmux/plugins/tmux-power-*/" >/dev/null
 }

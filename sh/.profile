@@ -6,7 +6,6 @@
 
 include_once "$HOME/.profile.local.pre"
 
-
 if [ -z "${PERSONAL_CONFIG_DIR+x}" ]; then
 	echo "PERSONAL_CONFIG_DIR is not set"
 	return 1
@@ -15,8 +14,8 @@ fi
 include_once_with_locals "$PERSONAL_CONFIG_DIR/sh/.env"
 
 case "$-" in
-*i*)	include_once_with_locals "$PERSONAL_CONFIG_DIR/sh/.rc" ;;
-*)	 : ;;
+*i*) include_once_with_locals "$PERSONAL_CONFIG_DIR/sh/.rc" ;;
+*)  : ;;
 esac
 
 include_once "$HOME/.profile.local.post"
