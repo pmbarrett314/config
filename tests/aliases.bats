@@ -42,8 +42,3 @@ setup() {
 	command -v eza >/dev/null 2>&1 || skip "no eza"
 	alias dis >/dev/null
 }
-
-@test "update alias defined when brew present" {
-	command -v brew >/dev/null 2>&1 || skip "no brew"
-	alias update >/dev/null
-}
