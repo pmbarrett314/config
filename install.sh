@@ -143,13 +143,17 @@ if command -v tpack >/dev/null 2>&1; then
 			break
 		fi
 	done
-	# tpack 2.x appends the checked-out commit to the clone directory
-	# (tmux-power-<HASH>), so match the prefix, not the bare name.
+	# tpack 2.x keeps using an existing ~/.tmux/plugins, but fresh installs
+	# go to $XDG_DATA_HOME/tmux/plugins. It also appends the checked-out
+	# commit to the clone directory (tmux-power-<HASH>), so match the prefix.
 	if ! (
-		set -- "$HOME"/.tmux/plugins/tmux-power-*/
-		[ -d "$1" ]
+		for _d in "${XDG_DATA_HOME:-$HOME/.local/share}"/tmux/plugins/tmux-power-*/ \
+			"$HOME"/.tmux/plugins/tmux-power-*/; do
+			[ -d "$_d" ] && exit 0
+		done
+		exit 1
 	); then
-		echo "  WARNING: tpack install failed (no plugins under ~/.tmux/plugins/)"
+		echo "  WARNING: tpack install failed (no tmux-power under ~/.local/share/tmux/plugins/ or ~/.tmux/plugins/)"
 	fi
 else
 	echo "  WARNING: tpack not found on PATH — plugins not installed"

@@ -34,8 +34,11 @@ cmake
 git
 git-lfs
 gnupg2
+nano
 navi
 nmap
 rsync
+tmux
+tmux-mem-cpu-load
 vim
 wget

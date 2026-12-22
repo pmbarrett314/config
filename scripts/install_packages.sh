@@ -291,7 +291,19 @@ macports_formulae() {
 	unset _mlist _mentry
 }
 
+# macports_skipped_warning REASON — say what is missing when the MacPorts lane
+# cannot run. do_macos_intel still keeps these away from brew, since on Intel
+# it would build them all from source, so nothing else will supply them.
+macports_skipped_warning() {
+	echo "  WARNING: $1 — these will NOT be installed:"
+	echo "    $(macports_formulae | tr '\n' ' ')$GEM_BINS"
+	echo "    install MacPorts (https://www.macports.org/install.php) and re-run"
+}
+
 # do_macports — install pkgs/macports.txt into /opt/local.
+#
+# MACPORTS_SKIP is a space-separated list of ports to leave out, for a machine
+# that already has them some other way (CI does this for node).
 #
 # Deliberately not routed through install_package: that probes for a binary
 # afterwards and falls back to ubi, which is wrong here. Half this list is
@@ -307,7 +319,7 @@ do_macports() {
 	fi
 	_list="$PKGS/macports.txt"
 	if [ -z "$_port" ]; then
-		echo "  MacPorts not installed — skipping $_list"
+		macports_skipped_warning "MacPorts not installed"
 		unset _port _list
 		return 0
 	fi
@@ -317,13 +329,19 @@ do_macports() {
 		return 0
 	fi
 	if [ "$(id -u)" -ne 0 ] && ! sudo -v; then
-		echo "  sudo is not usable for this user — skipping MacPorts"
+		macports_skipped_warning "sudo is not usable, so MacPorts cannot run"
 		unset _port _list
 		return 0
 	fi
 	_failed=""
 	while IFS= read -r _entry || [ -n "$_entry" ]; do
 		case $_entry in '' | \#*) continue ;; esac
+		case " ${MACPORTS_SKIP:-} " in
+		*" ${_entry%% *} "*)
+			echo "  skipped  $_entry (MACPORTS_SKIP)"
+			continue
+			;;
+		esac
 		# Word splitting is deliberate: an entry may carry variants.
 		# shellcheck disable=SC2086
 		if _out=$(as_root "$_port" -N install $_entry 2>&1); then
