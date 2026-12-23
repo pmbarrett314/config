@@ -18,7 +18,6 @@ difftastic:difft
 atuin
 pandoc
 shellcheck
-git-delta:delta
 
 # Rust-built
 bat

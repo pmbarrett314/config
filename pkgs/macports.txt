@@ -32,6 +32,7 @@ zsh
 # Tools
 cmake
 git
+git-delta
 git-lfs
 gnupg2
 nano

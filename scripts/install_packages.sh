@@ -396,18 +396,21 @@ do_macos_intel() {
 			esac
 			_project=$(ubi_project "$_bin")
 			_crate=$(cargo_crate "$_bin")
+			_out=""
 			if [ -n "$_project" ] &&
 				ubi_fetch "$_bin" "$_project" >/dev/null 2>&1; then
 				echo "  got      $_bin <- $_project"
 				_skip="$_skip $_pkg"
 			elif [ -n "$_crate" ] &&
-				cargo_fetch "$_bin" "$_crate" >/dev/null 2>&1; then
+				_out=$(cargo_fetch "$_bin" "$_crate" 2>&1); then
 				echo "  built    $_bin <- $_crate (cargo)"
 				_skip="$_skip $_pkg"
 			elif [ -z "$_project" ] && [ -z "$_crate" ]; then
 				echo "  SKIP     $_bin (no mapping in scripts/{ubi,cargo}.sh)"
 			else
 				echo "  FAILED   $_bin (leaving it to brew)"
+				# Rust errors put the cause well above the last line.
+				[ -n "$_out" ] && printf '%s\n' "$_out" | tail -40 | sed 's/^/      /'
 			fi
 		done <"$_list"
 	else
@@ -443,7 +446,7 @@ do_macos_intel() {
 	else
 		brew bundle --file="$_bf"
 	fi
-	unset _list _skip _entry _pkg _bin _project _crate _bf
+	unset _list _skip _entry _pkg _bin _project _crate _bf _out
 }
 
 # handle_unknown_distro — /etc/os-release matched no known family. Offer to
